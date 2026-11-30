@@ -161,7 +161,7 @@ function EnergyChart({ range, leituras }) {
       const start = Math.floor((i * energia.length) / buckets);
       const end = Math.max(
         start + 1,
-        Math.floor(((i + 1) * energia.length) / buckets),
+        Math.floor(((i + 1) * energia.length) / buckets)
       );
       const slice = energia.slice(start, end);
       return slice.length
@@ -174,7 +174,7 @@ function EnergyChart({ range, leituras }) {
       const start = Math.floor((i * temp.length) / buckets);
       const end = Math.max(
         start + 1,
-        Math.floor(((i + 1) * temp.length) / buckets),
+        Math.floor(((i + 1) * temp.length) / buckets)
       );
       const slice = temp.slice(start, end);
       return slice.length
@@ -251,7 +251,7 @@ function DeviceHealth({ dispositivos }) {
       instaveis: dispositivos.filter((d) => d.status_dispositivo === "instavel")
         .length,
       manutencao: dispositivos.filter(
-        (d) => d.status_dispositivo === "manutencao",
+        (d) => d.status_dispositivo === "manutencao"
       ).length,
       offline: dispositivos.filter((d) => d.status_dispositivo === "offline")
         .length,
@@ -288,6 +288,7 @@ function DeviceHealth({ dispositivos }) {
           <span className="dash-section-label">MONITORAMENTO</span>
           <h2>Saúde dos dispositivos</h2>
         </div>
+
         <span className="dash-heading-icon">
           <Icon name="cpu" />
         </span>
@@ -296,36 +297,49 @@ function DeviceHealth({ dispositivos }) {
       <div className="dash-health-content">
         <div className="dash-ring">
           <svg viewBox="0 0 120 120">
-            <circle className="dash-ring-track" cx="60" cy="60" r="47" />
             <circle
-              className="dash-ring-online"
+              className="dash-ring-track"
               cx="60"
               cy="60"
               r="47"
               pathLength="100"
             />
-            <circle
-              className="dash-ring-warning"
-              cx="60"
-              cy="60"
-              r="47"
-              pathLength="100"
-            />
-            <circle
-              className="dash-ring-maintenance"
-              cx="60"
-              cy="60"
-              r="47"
-              pathLength="100"
-            />
-            <circle
-              className="dash-ring-offline"
-              cx="60"
-              cy="60"
-              r="47"
-              pathLength="100"
-            />
+
+            {(() => {
+              const classes = {
+                green: "online",
+                yellow: "warning",
+                blue: "maintenance",
+                red: "offline",
+              };
+
+              let acumulado = 0;
+
+              return rows.map((item) => {
+                const percentual =
+                  dispositivos.length > 0
+                    ? (item.value / dispositivos.length) * 100
+                    : 0;
+
+                const offset = acumulado;
+                acumulado += percentual;
+
+                return (
+                  <circle
+                    key={item.label}
+                    className={`dash-ring-${classes[item.color]}`}
+                    cx="60"
+                    cy="60"
+                    r="47"
+                    pathLength="100"
+                    strokeDasharray={`${percentual} ${100 - percentual}`}
+                    strokeDashoffset={-offset}
+                  />
+                );
+              });
+            })()}
           </svg>
+
           <div className="dash-ring-center">
             <strong>{dispositivos.length}</strong>
             <span>Dispositivos</span>
@@ -494,7 +508,7 @@ export default function DashboardPage() {
             };
             sessionStorage.setItem(
               "lumora_predio_atual",
-              JSON.stringify(predioSelecionado),
+              JSON.stringify(predioSelecionado)
             );
           }
         } catch {
@@ -516,26 +530,26 @@ export default function DashboardPage() {
         const idsAndares = new Set(
           andares
             .filter((a) => Number(a.id_predio) === idPredioAtual)
-            .map((a) => Number(a.id_andar)),
+            .map((a) => Number(a.id_andar))
         );
         const ambientesAtuais = ambientesRecebidos.filter((a) =>
-          idsAndares.has(Number(a.id_andar)),
+          idsAndares.has(Number(a.id_andar))
         );
         const idsAmbientes = new Set(
-          ambientesAtuais.map((a) => Number(a.id_ambiente)),
+          ambientesAtuais.map((a) => Number(a.id_ambiente))
         );
         const eventos = lerLista(rEventos)
           .filter((e) => idsAmbientes.has(Number(e.id_ambiente)))
           .sort(
             (a, b) =>
               new Date(b.data_utilizacao || 0) -
-              new Date(a.data_utilizacao || 0),
+              new Date(a.data_utilizacao || 0)
           );
 
         setPredios(
           lerLista(rPredios).filter(
-            (p) => Number(p.id_predio) === idPredioAtual,
-          ),
+            (p) => Number(p.id_predio) === idPredioAtual
+          )
         );
         setAmbientes(ambientesAtuais);
         setEventosAcesso(eventos.slice(0, 8));
@@ -579,27 +593,27 @@ export default function DashboardPage() {
       const idsAndares = new Set(
         andaresRecebidos
           .filter((andar) => Number(andar.id_predio) === idPredioAtual)
-          .map((andar) => Number(andar.id_andar)),
+          .map((andar) => Number(andar.id_andar))
       );
       const ambientesAtuais = ambientesRecebidos.filter((ambiente) =>
-        idsAndares.has(Number(ambiente.id_andar)),
+        idsAndares.has(Number(ambiente.id_andar))
       );
       const idsAmbientes = new Set(
-        ambientesAtuais.map((ambiente) => Number(ambiente.id_ambiente)),
+        ambientesAtuais.map((ambiente) => Number(ambiente.id_ambiente))
       );
       const dispositivosAtuais = dispositivosRecebidos.filter((dispositivo) =>
-        idsAmbientes.has(Number(dispositivo.id_ambiente)),
+        idsAmbientes.has(Number(dispositivo.id_ambiente))
       );
       const idsDispositivos = new Set(
         dispositivosAtuais.map((dispositivo) =>
-          Number(dispositivo.id_dispositivo),
-        ),
+          Number(dispositivo.id_dispositivo)
+        )
       );
 
       setPredios(
         prediosRecebidos.filter(
-          (predio) => Number(predio.id_predio) === idPredioAtual,
-        ),
+          (predio) => Number(predio.id_predio) === idPredioAtual
+        )
       );
       setAmbientes(ambientesAtuais);
       setDispositivos(dispositivosAtuais);
@@ -610,32 +624,32 @@ export default function DashboardPage() {
           ocorrenciasRecebidas.filter(
             (ocorrencia) =>
               Number(ocorrencia.id_usuario) === idUsuario &&
-              idsDispositivos.has(Number(ocorrencia.id_dispositivo)),
-          ),
+              idsDispositivos.has(Number(ocorrencia.id_dispositivo))
+          )
         );
       } else if (perfilAtual === "manutencao") {
         setOcorrencias(ocorrenciasRecebidas);
       } else {
         setOcorrencias(
           ocorrenciasRecebidas.filter((ocorrencia) =>
-            idsDispositivos.has(Number(ocorrencia.id_dispositivo)),
-          ),
+            idsDispositivos.has(Number(ocorrencia.id_dispositivo))
+          )
         );
       }
       setEquipes(
         equipesRecebidas.filter(
-          (equipe) => Number(equipe.id_predio) === idPredioAtual,
-        ),
+          (equipe) => Number(equipe.id_predio) === idPredioAtual
+        )
       );
       setUsuarios(
         usuariosRecebidos.filter(
-          (usuario) => Number(usuario.id_predio) === idPredioAtual,
-        ),
+          (usuario) => Number(usuario.id_predio) === idPredioAtual
+        )
       );
       setLeituras(
         leiturasRecebidas.filter((leitura) =>
-          idsDispositivos.has(Number(leitura.dispositivo_id)),
-        ),
+          idsDispositivos.has(Number(leitura.dispositivo_id))
+        )
       );
 
       const falhas = resultados.map(erroDa).filter(Boolean);
@@ -668,7 +682,7 @@ export default function DashboardPage() {
   useEffect(() => {
     try {
       const predio = JSON.parse(
-        sessionStorage.getItem("lumora_predio_atual") || "null",
+        sessionStorage.getItem("lumora_predio_atual") || "null"
       );
       setPredioTarifaId(predio?.id_predio ? String(predio.id_predio) : "");
       setPredioTarifaNome(predio?.nome_predio || "");
@@ -719,7 +733,7 @@ export default function DashboardPage() {
           body: JSON.stringify({
             valor_kwh: Number(String(valorTarifa).replace(",", ".")),
           }),
-        },
+        }
       );
       setTarifaAtual(resposta.dados || null);
       setValorTarifa(resposta.dados?.valor_kwh ?? valorTarifa);
@@ -733,14 +747,14 @@ export default function DashboardPage() {
 
   const resumoIndicadores = useMemo(() => {
     const ativos = dispositivos.filter(
-      (d) => d.status_dispositivo === "ativo",
+      (d) => d.status_dispositivo === "ativo"
     ).length;
     const atencao = dispositivos.length - ativos;
 
     const leiturasEnergia = leituras.filter((l) => l.tipo === "energia");
     const totalEnergia = leiturasEnergia.reduce(
       (acc, l) => acc + Number(l.valor || 0),
-      0,
+      0
     );
 
     const leiturasTemp = leituras.filter((l) => l.tipo === "temperatura");
@@ -772,12 +786,12 @@ export default function DashboardPage() {
 
     return ocorrencias.slice(0, 6).map((oc) => {
       const disp = dispositivos.find(
-        (d) => d.id_dispositivo === oc.id_dispositivo,
+        (d) => d.id_dispositivo === oc.id_dispositivo
       );
       const amb = ambientes.find((a) => a.id_ambiente === disp?.id_ambiente);
       const eq = equipes.find((e) => e.id_equipe === oc.id_equipe_responsavel);
       const tec = usuarios.find(
-        (u) => u.id_usuario === oc.id_tecnico_responsavel,
+        (u) => u.id_usuario === oc.id_tecnico_responsavel
       );
 
       const data = oc.data_ocorrencia
@@ -828,13 +842,13 @@ export default function DashboardPage() {
       tipoPredio === "residencial"
         ? "Residente"
         : ["comercial", "corporativo"].includes(tipoPredio)
-          ? "Locador"
-          : "Funcionário";
+        ? "Locador"
+        : "Funcionário";
 
     const ocorrenciasAbertas = ocorrencias.filter(
       (item) =>
         item.status_ocorrencia === "aberta" ||
-        item.status_ocorrencia === "em_andamento",
+        item.status_ocorrencia === "em_andamento"
     ).length;
 
     const normalizarStatus = (status) =>
@@ -845,11 +859,11 @@ export default function DashboardPage() {
         .toLowerCase();
 
     const dispositivosAtivos = dispositivos.filter(
-      (item) => normalizarStatus(item.status_dispositivo) === "ativo",
+      (item) => normalizarStatus(item.status_dispositivo) === "ativo"
     );
 
     const dispositivosAtencao = dispositivos.filter(
-      (item) => normalizarStatus(item.status_dispositivo) !== "ativo",
+      (item) => normalizarStatus(item.status_dispositivo) !== "ativo"
     );
 
     const percentualAtivos = dispositivos.length
@@ -949,7 +963,9 @@ export default function DashboardPage() {
                     r="47"
                     pathLength="100"
                     style={{
-                      strokeDasharray: `${percentualAtivos} ${100 - percentualAtivos}`,
+                      strokeDasharray: `${percentualAtivos} ${
+                        100 - percentualAtivos
+                      }`,
                       strokeDashoffset: 0,
                       transform: "rotate(-90deg)",
                       transformOrigin: "60px 60px",
@@ -964,7 +980,9 @@ export default function DashboardPage() {
                     r="47"
                     pathLength="100"
                     style={{
-                      strokeDasharray: `${percentualAtencao} ${100 - percentualAtencao}`,
+                      strokeDasharray: `${percentualAtencao} ${
+                        100 - percentualAtencao
+                      }`,
                       strokeDashoffset: -percentualAtivos,
                       transform: "rotate(-90deg)",
                       transformOrigin: "60px 60px",
@@ -1053,7 +1071,7 @@ export default function DashboardPage() {
                 dispositivosAtencao.map((device) => {
                   const ambiente = ambientes.find(
                     (item) =>
-                      Number(item.id_ambiente) === Number(device.id_ambiente),
+                      Number(item.id_ambiente) === Number(device.id_ambiente)
                   );
 
                   const status = normalizarStatus(device.status_dispositivo);
@@ -1193,22 +1211,22 @@ export default function DashboardPage() {
 
   if (perfilAtual === "manutencao") {
     const abertas = ocorrencias.filter(
-      (item) => item.status_ocorrencia === "aberta",
+      (item) => item.status_ocorrencia === "aberta"
     ).length;
     const andamento = ocorrencias.filter(
-      (item) => item.status_ocorrencia === "em_andamento",
+      (item) => item.status_ocorrencia === "em_andamento"
     ).length;
     const resolvidas = ocorrencias.filter(
-      (item) => item.status_ocorrencia === "resolvida",
+      (item) => item.status_ocorrencia === "resolvida"
     ).length;
     const altaPrioridade = ocorrencias.filter(
       (item) =>
-        item.prioridade === "alta" && item.status_ocorrencia !== "resolvida",
+        item.prioridade === "alta" && item.status_ocorrencia !== "resolvida"
     ).length;
     const dispositivosAtencao = dispositivos.filter((item) =>
       ["instavel", "manutencao", "offline", "inativo"].includes(
-        item.status_dispositivo,
-      ),
+        item.status_dispositivo
+      )
     );
 
     return (
@@ -1282,7 +1300,7 @@ export default function DashboardPage() {
               dispositivosAtencao.slice(0, 6).map((device) => {
                 const ambiente = ambientes.find(
                   (item) =>
-                    Number(item.id_ambiente) === Number(device.id_ambiente),
+                    Number(item.id_ambiente) === Number(device.id_ambiente)
                 );
                 const statusLabel =
                   {
@@ -1395,10 +1413,10 @@ export default function DashboardPage() {
 
   if (perfilAtual === "porteiro") {
     const permitidos = eventosAcesso.filter(
-      (e) => e.decisao_acesso === "permitido",
+      (e) => e.decisao_acesso === "permitido"
     ).length;
     const negados = eventosAcesso.filter(
-      (e) => e.decisao_acesso !== "permitido",
+      (e) => e.decisao_acesso !== "permitido"
     ).length;
     return (
       <div className="lumora-dashboard">
@@ -1484,7 +1502,7 @@ export default function DashboardPage() {
                       <td>
                         {evento.data_utilizacao
                           ? new Date(evento.data_utilizacao).toLocaleString(
-                              "pt-BR",
+                              "pt-BR"
                             )
                           : "—"}
                       </td>
@@ -1611,8 +1629,11 @@ export default function DashboardPage() {
             {carregandoTarifa
               ? "Carregando tarifa..."
               : tarifaAtual
-                ? `Vigente: ${Number(tarifaAtual.valor_kwh).toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} R$/kWh`
-                : "Nenhuma tarifa cadastrada"}
+              ? `Vigente: ${Number(tarifaAtual.valor_kwh).toLocaleString(
+                  "pt-BR",
+                  { minimumFractionDigits: 4, maximumFractionDigits: 4 }
+                )} R$/kWh`
+              : "Nenhuma tarifa cadastrada"}
           </span>
         </div>
 

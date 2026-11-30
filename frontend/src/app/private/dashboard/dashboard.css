@@ -505,30 +505,22 @@
 
 .dash-ring-online {
   stroke: #4779e8;
-  stroke-dasharray: 96.9 100;
-  stroke-dashoffset: 0;
-  stroke-linecap: round;
+  stroke-linecap: butt;
 }
 
 .dash-ring-warning {
   stroke: #e6b35a;
-  stroke-dasharray: 1.5 100;
-  stroke-dashoffset: -97;
-  stroke-linecap: round;
+  stroke-linecap: butt;
 }
 
 .dash-ring-maintenance {
   stroke: #8e77cf;
-  stroke-dasharray: .8 100;
-  stroke-dashoffset: -98.5;
-  stroke-linecap: round;
+  stroke-linecap: butt;
 }
 
 .dash-ring-offline {
   stroke: #df737b;
-  stroke-dasharray: .8 100;
-  stroke-dashoffset: -99.2;
-  stroke-linecap: round;
+  stroke-linecap: butt;
 }
 
 .dash-ring-center {
