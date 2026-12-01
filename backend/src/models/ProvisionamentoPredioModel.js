@@ -1,13 +1,17 @@
+
 export function criarProvisionamentoPredioModel({ pool }) {
+
   async function buscarPorPagamento(idPagamento) {
     const [resultado] = await pool.query(
       `SELECT b.*
        FROM pagamento pg
        INNER JOIN pedido p ON p.id_pedido = pg.id_pedido
        INNER JOIN predio b ON b.id_predio = p.id_predio
-       WHERE pg.id_pagamento = ? AND pg.status_pagamento = 'aprovado'`,
+       WHERE pg.id_pagamento = ?
+       AND pg.status_pagamento = 'aprovado'`,
       [idPagamento]
     );
+
     return resultado[0] || null;
   }
 
@@ -18,8 +22,12 @@ export function criarProvisionamentoPredioModel({ pool }) {
       await conexao.beginTransaction();
 
       const [pagamentos] = await conexao.query(
-        `SELECT pg.status_pagamento, p.id_pedido, p.status_pedido,
-                o.id_usuario, p.id_predio
+        `SELECT
+            pg.status_pagamento,
+            p.id_pedido,
+            p.status_pedido,
+            o.id_usuario,
+            p.id_predio
          FROM pagamento pg
          INNER JOIN pedido p ON p.id_pedido = pg.id_pedido
          INNER JOIN orcamento o ON o.id_orcamento = p.id_orcamento
@@ -29,16 +37,23 @@ export function criarProvisionamentoPredioModel({ pool }) {
       );
 
       const pagamento = pagamentos[0];
+
       if (!pagamento) {
         const erro = new Error("Pagamento não encontrado.");
         erro.status = 404;
         throw erro;
       }
-      if (pagamento.status_pagamento !== "aprovado" || pagamento.status_pedido !== "confirmado") {
+
+      if (
+        pagamento.status_pagamento !== "aprovado" ||
+        pagamento.status_pedido !== "confirmado"
+      ) {
         const erro = new Error("O pagamento ainda não foi confirmado.");
         erro.status = 409;
         throw erro;
       }
+
+      // Se o pedido já possui prédio, não cria outro.
       if (pagamento.id_predio) {
         if (pagamento.id_usuario) {
           await conexao.query(
@@ -46,13 +61,26 @@ export function criarProvisionamentoPredioModel({ pool }) {
             [pagamento.id_predio, pagamento.id_usuario]
           );
         }
+
         await conexao.commit();
-        return { id_predio: pagamento.id_predio, jaExistia: true };
+
+        return {
+          id_predio: pagamento.id_predio,
+          jaExistia: true
+        };
       }
 
+      // Cria o prédio.
       const [resultadoPredio] = await conexao.query(
         `INSERT INTO predio (
-           nome_predio, cep, rua, numero, complemento, bairro, cidade, estado
+           nome_predio,
+           cep,
+           logradouro,
+           numero,
+           complemento,
+           bairro,
+           cidade,
+           estado
          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           dadosPredio.nome_predio,
@@ -62,31 +90,48 @@ export function criarProvisionamentoPredioModel({ pool }) {
           dadosPredio.complemento || null,
           dadosPredio.bairro,
           dadosPredio.cidade,
-          dadosPredio.estado,
+          dadosPredio.estado
         ]
       );
 
       const idPredio = resultadoPredio.insertId;
 
+      // Vincula o prédio ao pedido.
       await conexao.query(
-        "UPDATE pedido SET id_predio = ? WHERE id_pedido = ?",
+        `UPDATE pedido
+         SET id_predio = ?
+         WHERE id_pedido = ?`,
         [idPredio, pagamento.id_pedido]
       );
+
+      // Vincula também ao usuário.
       if (pagamento.id_usuario) {
         await conexao.query(
-          "UPDATE usuario SET id_predio = ? WHERE id_usuario = ?",
+          `UPDATE usuario
+           SET id_predio = ?
+           WHERE id_usuario = ?`,
           [idPredio, pagamento.id_usuario]
         );
       }
+
       await conexao.commit();
-      return { id_predio: idPredio, jaExistia: false };
+
+      return {
+        id_predio: idPredio,
+        jaExistia: false
+      };
+
     } catch (erro) {
       await conexao.rollback();
       throw erro;
+
     } finally {
       conexao.release();
     }
   }
 
-  return { buscarPorPagamento, criarParaPagamento };
+  return {
+    buscarPorPagamento,
+    criarParaPagamento
+  };
 }
