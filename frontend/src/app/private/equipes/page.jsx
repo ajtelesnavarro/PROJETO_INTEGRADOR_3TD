@@ -119,7 +119,7 @@ const usuarioVazio = {
   cpf: "",
   telefone: "",
   senha: "",
-  perfil: "funcionario",
+  perfil: "locador",
   ambientes: [],
   tipo_credencial: "cartao_rfid",
   token_credencial: "",
@@ -262,7 +262,7 @@ export default function Page() {
     setForm({
       id_usuario: String(member.id),
       name: member.name,
-      role: member.perfilRaw || "funcionario",
+      role: member.perfilRaw || "locador",
       email: member.email,
       phone: member.phone === "Não informado" ? "" : member.phone,
       status: member.status,
@@ -891,7 +891,7 @@ export default function Page() {
                     <option value="administrador">Administrador</option>
                     <option value="manutencao">Manutenção</option>
                     <option value="porteiro">Portaria / Segurança</option>
-                    <option value="funcionario">Funcionário</option>
+                    <option value="locador">Locador</option>
                   </select>
                 </label>
 
@@ -1146,7 +1146,7 @@ export default function Page() {
                       }))
                     }
                   >
-                    <option value="funcionario">Funcionário</option>
+                    <option value="locador">Locador</option>
                     <option value="porteiro">Porteiro</option>
                     <option value="manutencao">Manutenção</option>
                   </select>
