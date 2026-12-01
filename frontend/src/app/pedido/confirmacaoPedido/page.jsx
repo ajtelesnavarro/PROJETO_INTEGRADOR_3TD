@@ -32,26 +32,23 @@ export default function ConfirmacaoPedidoPage() {
 
   async function carregarConfirmacao() {
     try {
-      const dadosPagamento = await requisicaoAPI(
-        `/pagamentos/${idPagamento}`
-      );
-      setPagamento(dadosPagamento);
-
-      if (dadosPagamento.status_pagamento === "aprovado") {
-        const dadosOrcamento = await requisicaoAPI(
-          `/pagamentos/${idPagamento}/orcamento`
+        const dadosPagamento = await requisicaoAPI(
+            `/pagamentos/${idPagamento}`
         );
-        setOrcamento(dadosOrcamento);
-        const respostaPredio = await requisicaoAPI(`/pagamentos/${idPagamento}/predio`);
-        if (respostaPredio.dados) {
-          setPredioCriado(respostaPredio.dados);
-          setDadosPredio((atual) => ({ ...atual, nome_predio: respostaPredio.dados.nome_predio }));
+
+        setPagamento(dadosPagamento);
+
+        if (dadosPagamento.status_pagamento === "aprovado") {
+            const dadosOrcamento = await requisicaoAPI(
+                `/pagamentos/${idPagamento}/orcamento`
+            );
+
+            setOrcamento(dadosOrcamento);
         }
-      }
     } catch (erro) {
-      setErro(erro.message);
+        setErro(erro.message);
     }
-  }
+}
 
   carregarConfirmacao();
 }, [idPagamento]);
