@@ -14,10 +14,9 @@ export default async function Home() {
           loop
           playsInline
           preload="metadata"
-          poster="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=85"
+          poster="/images/edificios.avif"
           aria-hidden="true"
         >
-          <source src="https://videos.pexels.com/video-files/6775051/6775051-hd_1920_1080_25fps.mp4" type="video/mp4" />
         </video>
         <div className="hero-video-overlay"></div>
         <div className="container hero-layout">
